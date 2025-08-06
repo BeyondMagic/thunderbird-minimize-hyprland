@@ -3,16 +3,12 @@ const { ExtensionCommon } = ChromeUtils.importESModule(
 
 this.ex_windows = class extends ExtensionCommon.ExtensionAPI {
   getAPI(context) {
-    // Note: this implementation is unsafe if multiple add-ons would lock the
-    // same window and unlock in a different order. Fixing this is not
-    // reasonable for now, as this is an experiment used by a single add-on
-    // only.
     const extension = context.extension;
-
-    let listeners = []; // objects with 'async' callback method for onClosing
+    let listeners = []; // callbacks for onClosing
+    let lockedWindows = []; // DOM windows that have been locked
 
     // Called when a locked DOM window would close
-    const onClosing =  function(window) {
+    const onClosing = function(window) {
       for (let listener of listeners) {
         listener.async(extension.windowManager.getWrapper(window).id);
       }
@@ -24,12 +20,8 @@ this.ex_windows = class extends ExtensionCommon.ExtensionAPI {
       onClosing(event.target);
     };
 
-    // Locks a DOM window
+    // Locks a DOM window to intercept close attempts
     const lockWindow = function(window) {
-      // We redirect two things: the close event (used in all sane situations)
-      // and the window.close method (used when tabs are in the toolbar). The
-      // latter is ugly, but all other methods to "fix" the close toolbar button
-      // don't seem to work fast enough to prevent the window from closing.
       window.addEventListener("close", closeEventHandler, false);
       window.__minimize_on_close__originalClose = window.close;
       window.close = function() {
@@ -39,14 +31,12 @@ this.ex_windows = class extends ExtensionCommon.ExtensionAPI {
 
     // Unlocks a DOM window
     const unlockWindow = function(window) {
-      const document = window.document;
       window.removeEventListener("close", closeEventHandler, false);
       window.close = window.__minimize_on_close__originalClose;
       delete window.__minimize_on_close__originalClose;
     }
 
-    let lockedWindows = []; // DOM windows that have been locked
-
+    // Cleanup on extension shutdown
     context.callOnClose({
       close() {
         for (let window of lockedWindows) {
@@ -62,15 +52,6 @@ this.ex_windows = class extends ExtensionCommon.ExtensionAPI {
           const window = extension.windowManager.get(windowId, context).window;
           lockWindow(window);
           lockedWindows.push(window);
-        },
-
-        unlockWindow(windowId) {
-          const window = extension.windowManager.get(windowId, context).window;
-          const index = lockedWindows.indexOf(window);
-          if (index >= 0) {
-            unlockWindow(window);
-            lockedWindows.splice(index, 1);
-          }
         },
 
         onClosing: new ExtensionCommon.EventManager({

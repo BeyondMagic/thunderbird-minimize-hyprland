@@ -1,37 +1,33 @@
 (async function(){
-  let mainWindows = []; // window ids of currently open main windows
-
-  // Called whenever a main window is attempting to close, instead of actually
-  // closing.
+  // Called whenever a window is attempting to close
   const windowClosingCallback = async function(windowId) {
-    let index = mainWindows.indexOf(windowId);
-    if (index >= 0) {
-      if (mainWindows.length <= 1 &&
-          (await messenger.windows.get(windowId)).state != "minimized") {
-        // Attempt to close the last window and not minimized: minimize it.
-        await messenger.windows.update(windowId, {
-          "state": "minimized"
-        });
-        return;
-      } else {
-        // Permit closing non-last and minimized main windows
-        mainWindows.splice(index, 1);
-      }
+    // "Close" the window by minimizing it via native messaging (hyprctl command)
+    try {
+      await messenger.runtime.sendNativeMessage("thunderbird_notify", {
+        command: "minimize.nu",
+        args: [
+          "--type",
+          "minimize",
+          "--class",
+          "thunderbird",
+        ]
+      });
+    } catch (error) {
+      console.error("Native messaging failed:", error);
     }
-    // Permit closing. As we locked the window, we need to unlock it first.
-    await messenger.ex_windows.unlockWindow(windowId);
-    await messenger.windows.remove(windowId);
+    // Window stays locked and open - just moved to workspace 9
   };
+
+  // Listen for window close attempts
   await messenger.ex_windows.onClosing.addListener(windowClosingCallback);
 
-  // Called for each window present while starting up, and any window opened
-  // afterwards
+  // Lock all existing and new windows
   const windowRegistrationListener = async function(windowInfo) {
     if (windowInfo.id && windowInfo.type === "normal") {
-      mainWindows.push(windowInfo.id);
       await messenger.ex_windows.lockWindow(windowInfo.id);
     }
   }
+  
   await messenger.windows.onCreated.addListener(windowRegistrationListener);
   const windowInfos = await messenger.windows.getAll()
   for (let windowInfo of windowInfos) {

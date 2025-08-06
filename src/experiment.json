@@ -6,25 +6,12 @@
         "name": "lockWindow",
         "type": "function",
         "async": true,
-        "description": "Prevents closing the given window. Whenever the window would get closed, the onClosing event is triggered instead of the onRemoved event.",
+        "description": "Prevents closing the given window. Whenever the window would get closed, the onClosing event is triggered instead.",
         "parameters": [
           {
             "name": "windowId",
             "type": "integer",
-            "description": "Window ID of the window to prevent closing of, as defined for the 'windows' API schema"
-          }
-        ]
-      },
-      {
-        "name": "unlockWindow",
-        "type": "function",
-        "async": true,
-        "description": "Permits closing a window previously locked with lockWindow(windowId). Has no effect if the window was not locked.",
-        "parameters": [
-          {
-            "name": "windowId",
-            "type": "integer",
-            "description": "Window ID of the window to prevent closing of, as defined for the 'windows' API schema"
+            "description": "Window ID of the window to prevent closing of"
           }
         ]
       }
