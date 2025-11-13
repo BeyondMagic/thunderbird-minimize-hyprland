@@ -9,7 +9,7 @@
           "--type",
           "minimize",
           "--class",
-          "thunderbird",
+          "org.mozilla.Thunderbird",
         ]
       });
     } catch (error) {
