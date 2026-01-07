@@ -6,7 +6,7 @@ Makes Thunderbird minimize instead of closing when you click the X button. **Onl
 
 When you click the close button, the extension:
 1. Intercepts the close event
-2. Calls the included `minimize.nu` script 
+2. Calls the included `hypr-minimize` script 
 3. The script moves Thunderbird to a special "minimized" workspace
 4. Thunderbird stays open but hidden
 
@@ -22,7 +22,7 @@ You can still quit Thunderbird through File → Quit.
 
 1. **Make the minimize script executable:**
    ```bash
-   chmod +x minimize.nu
+   chmod +x hypr-minimize
    ```
 
 2. **Install the native host:**

@@ -4,7 +4,7 @@
     // "Close" the window by minimizing it via native messaging (hyprctl command)
     try {
       await messenger.runtime.sendNativeMessage("thunderbird_notify", {
-        command: "minimize.nu",
+        command: "hypr-minimize",
         args: [
           "--type",
           "minimize",
