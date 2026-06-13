@@ -53,11 +53,21 @@ export def main [
 
 	} else if $type == 'minimize' {
 
+		# update to new lua syntax: hyprctl eval "hl.dispatch(hl.dsp.window.move({ window = 'class:YOUR_CLASS', workspace = YOUR_WORKSPACE }))"
+		
+		# old
+		# (
+		# 	^hyprctl
+		# 	dispatch
+		# 	movetoworkspacesilent
+		# 	$"special:($special_workspace),class:($class)"
+		# )
+
+		# new
 		(
 			^hyprctl
-			dispatch
-			movetoworkspacesilent
-			$"special:($special_workspace),class:($class)"
+			eval
+			$"hl.dispatch\(hl.dsp.window.move\({ window = 'class:($class)', workspace = 'special:($special_workspace)', follow = false }))"
 		)
 
 	} else if $type == 'show' or ($type == 'open' and $has_program) {
@@ -69,19 +79,33 @@ export def main [
 		| from json
 		| get id
 
+		# old
+		#(
+		#	^hyprctl
+		#	dispatch
+		#	movetoworkspacesilent
+		#	$"($workspace),class:($class)"
+		#)
+#
+		#(
+		#	^hyprctl
+		#	dispatch
+		#	focuswindow
+		#	$"class:($class)"
+		#)
+
+		# new
 		(
 			^hyprctl
-			dispatch
-			movetoworkspacesilent
-			$"($workspace),class:($class)"
+			eval
+			$"hl.dispatch\(hl.dsp.window.move\({ window = 'class:($class)', workspace = '($workspace)', follow = true }))"
 		)
 
-		(
-			^hyprctl
-			dispatch
-			focuswindow
-			$"class:($class)"
-		)
+		# (
+		# 	^hyprctl
+		# 	eval
+		# 	$"hl.dispatch\(hl.dsp.window.focus\({ window = 'class:($class)' }))"
+		# )
 
 	} else {
 		error make {msg: $"unknown type: ($type)" }
