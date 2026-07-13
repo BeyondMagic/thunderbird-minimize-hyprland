@@ -1,7 +1,9 @@
 {
   "name": "thunderbird_notify",
   "description": "Native messaging host for Thunderbird notifications",
-  "path": "/home/hana/projetos/usando/thunderbird-minimizeonclose/native-host/thunderbird_notify.py",
+  "path": "/home/terra/projects/thunderbird-minimizeonclose/native-host/thunderbird_notify.py",
   "type": "stdio",
-  "allowed_extensions": ["minimizeonclose@rsjtdrjgfuzkfg.com"]
+  "allowed_extensions": [
+    "minimizeonclose@rsjtdrjgfuzkfg.com"
+  ]
 }
