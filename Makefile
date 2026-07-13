@@ -29,7 +29,7 @@ NATIVEFILES := $(shell find native-host -type f -name '*.py' -o -name '*.json')
 
 build/version.txt: .git/index $(SRCFILES) $(NATIVEFILES) LICENSE
 	mkdir -p "$(@D)"
-	git describe --match='v[0-9]*' --dirty=+ | sed -e 's/^v//g' > "$@"
+	git describe --match='v[0-9]*' --dirty=+ | sed -e 's/^v//g' -e 's/-.*//g' > "$@"
 
 build/manifest.json: src/manifest.json build/version.txt
 	sed -e "s/__BUILD_version__/$(shell cat build/version.txt)/g" "$<" > "$@"
