@@ -9,7 +9,7 @@
           "--type",
           "minimize",
           "--class",
-          "org.mozilla.Thunderbird",
+          "thunderbird-nightly",
         ]
       });
     } catch (error) {
